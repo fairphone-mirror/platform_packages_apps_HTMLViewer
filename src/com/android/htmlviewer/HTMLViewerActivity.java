@@ -85,6 +85,12 @@ public class HTMLViewerActivity extends Activity {
         s.setJavaScriptEnabled(false);
         s.setDefaultTextEncodingName("utf-8");
 
+        if ("open_source_lisences".equals(extra)) {
+            s.setUseWideViewPort(true);
+            s.setLoadWithOverviewMode(true);
+            mWebView.setInitialScale(100);
+        }
+
         if ("Regulatory information".equals(extra)) {
             s.setSupportZoom(false);
             s.setBuiltInZoomControls(false);
