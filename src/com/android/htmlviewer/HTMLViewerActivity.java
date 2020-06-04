@@ -54,6 +54,7 @@ public class HTMLViewerActivity extends Activity {
 
     public static final String EXTRA_MODULE = "extra.module";
     public static final String EXTRA_MODULE_REGULATORY_INFORMATION = "Regulatory information";
+    public static final String EXTRA_MODULE_OSS_LICENSES = "open_source_lisences";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,6 +88,12 @@ public class HTMLViewerActivity extends Activity {
         // automatically run.
         s.setJavaScriptEnabled(false);
         s.setDefaultTextEncodingName("utf-8");
+
+        if (EXTRA_MODULE_OSS_LICENSES.equals(extra)) {
+            s.setUseWideViewPort(true);
+            s.setLoadWithOverviewMode(true);
+            mWebView.setInitialScale(100);
+        }
 
         if (EXTRA_MODULE_REGULATORY_INFORMATION.equals(extra)) {
             s.setSupportZoom(false);
