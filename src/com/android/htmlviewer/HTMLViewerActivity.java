@@ -39,6 +39,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
@@ -59,8 +60,14 @@ public class HTMLViewerActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mIntent = getIntent();
 
-        setContentView();
+        String extra = mIntent.getStringExtra("extra.module");
+        if ("Regulatory information".equals(extra)) {
+            setContentView(R.layout.elabellayout);
+        } else {
+            setContentView(R.layout.main);
+        }
 
         mWebView = findViewById(R.id.webview);
         mLoading = findViewById(R.id.loading);
@@ -83,7 +90,16 @@ public class HTMLViewerActivity extends Activity {
         s.setJavaScriptEnabled(false);
         s.setDefaultTextEncodingName("utf-8");
 
-        mIntent = getIntent();
+        if ("open_source_lisences".equals(extra)) {
+            s.setUseWideViewPort(true);
+            s.setLoadWithOverviewMode(true);
+            mWebView.setInitialScale(100);
+        }
+
+        if ("Regulatory information".equals(extra)) {
+            s.setSupportZoom(false);
+            s.setBuiltInZoomControls(false);
+        }
         setBackButton();
         loadUrl();
     }
@@ -97,13 +113,31 @@ public class HTMLViewerActivity extends Activity {
         if (mIntent.hasExtra(Intent.EXTRA_TITLE)) {
             setTitle(mIntent.getStringExtra(Intent.EXTRA_TITLE));
         }
-        mWebView.loadUrl(String.valueOf(mIntent.getData()));
+        Uri uri = mIntent.getData();
+
+        if (ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
+            // HTMLViewer does not understand file provider content scheme,
+            // so convert into its equivalent file scheme
+            String path = uri.getPath();
+            final File file = new File(path);
+            if (isFileValid(file)) {
+                // Handle file scheme
+                mWebView.loadUrl(ContentResolver.SCHEME_FILE + "://" + path);
+                return;
+            }
+        }
+
+        mWebView.loadUrl(String.valueOf(uri));
     }
 
     private void setBackButton() {
         if (getActionBar() != null) {
             getActionBar().setDisplayHomeAsUpEnabled(true);
         }
+    }
+
+    private boolean isFileValid(final File file) {
+        return file.exists() && file.length() != 0;
     }
 
     @Override
